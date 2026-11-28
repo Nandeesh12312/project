@@ -12,6 +12,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { MethodologyPage } from './pages/MethodologyPage';
 import { AdminPage } from './pages/AdminPage';
 import { AboutPage } from './pages/AboutPage';
+import { LoginPage } from './pages/LoginPage';
 
 export const App: React.FC = () => {
   return (
@@ -29,6 +30,7 @@ export const App: React.FC = () => {
           <Route path="methodology" element={<MethodologyPage />} />
           <Route path="admin" element={<AdminPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="login" element={<LoginPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

@@ -15,7 +15,8 @@ import {
   Activity,
   Layers,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  User
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -116,11 +117,40 @@ export const Sidebar: React.FC = () => {
             );
           })}
 
-          {/* Admin Management Navigation */}
-          <div className="pt-2.5 mt-2.5 border-t border-[#D8E7DA]">
+          {/* Admin & Auth Navigation */}
+          <div className="pt-2.5 mt-2.5 border-t border-[#D8E7DA] space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#628B68] px-3.5 block mb-1">
-              Platform Governance
+              Workspace & Security
             </span>
+
+            {/* Login / Portal Link */}
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                `flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition-all duration-150 group ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#D8E7DA] via-[#EBF3EC] to-white text-[#263328] font-bold border-l-4 border-[#4D6D53] shadow-2xs'
+                    : 'text-[#4D6D53] hover:bg-[#EBF3EC]/70 hover:text-[#243326] font-medium'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <div className="flex items-center space-x-3">
+                    <User
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-[#3E5643]' : 'text-[#7DA683] group-hover:text-[#3E5643]'
+                      }`}
+                    />
+                    <span className="truncate">User & Reporter Portal</span>
+                  </div>
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#EBF3EC] text-[#3E5643] border border-[#BCD5BF]">
+                    AUTH
+                  </span>
+                </>
+              )}
+            </NavLink>
+
             <NavLink
               to={adminNavItem.to}
               className={({ isActive }) =>

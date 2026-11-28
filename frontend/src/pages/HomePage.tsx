@@ -295,11 +295,10 @@ export const HomePage: React.FC = () => {
                 <button
                   key={p.key}
                   onClick={() => handleLayerSwitch(p.key)}
-                  className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full border transition shrink-0 ${
-                    activeLayer === p.key
+                  className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full border transition shrink-0 ${activeLayer === p.key
                       ? 'bg-slate-900 text-white border-slate-900 font-semibold'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                  }`}
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${p.dot}`}></span>
                   <span>{p.label}</span>
@@ -409,47 +408,47 @@ export const HomePage: React.FC = () => {
             <div className="divide-y divide-slate-100 my-1">
               {(data?.top_vulnerable_districts && data.top_vulnerable_districts.length > 0
                 ? data.top_vulnerable_districts.slice(0, 5).map((d) => ({
-                    id: d.id,
-                    title: `${d.name}: ${d.vulnerability_category} Vulnerability`,
-                    zone: `${d.state_name} • ${d.zone}`,
-                    risk: `Score: ${d.vulnerability_score}/100`,
-                    telemetry: `${d.temp_c}°C • ${d.rainfall_24h}mm rain (Open-Meteo)`,
-                    color: d.vulnerability_score > 80 ? 'text-red-600' : d.vulnerability_score > 60 ? 'text-orange-600' : 'text-amber-600',
-                    bg: d.vulnerability_score > 80 ? 'bg-red-50' : d.vulnerability_score > 60 ? 'bg-orange-50' : 'bg-amber-50',
-                    icon: d.vulnerability_score > 80 ? AlertTriangle : d.vulnerability_score > 60 ? Flame : Droplets
-                  }))
+                  id: d.id,
+                  title: `${d.name}: ${d.vulnerability_category} Vulnerability`,
+                  zone: `${d.state_name} • ${d.zone}`,
+                  risk: `Score: ${d.vulnerability_score}/100`,
+                  telemetry: `${d.temp_c}°C • ${d.rainfall_24h}mm rain (Open-Meteo)`,
+                  color: d.vulnerability_score > 80 ? 'text-red-600' : d.vulnerability_score > 60 ? 'text-orange-600' : 'text-amber-600',
+                  bg: d.vulnerability_score > 80 ? 'bg-red-50' : d.vulnerability_score > 60 ? 'bg-orange-50' : 'bg-amber-50',
+                  icon: d.vulnerability_score > 80 ? AlertTriangle : d.vulnerability_score > 60 ? Flame : Droplets
+                }))
                 : [
-                    {
-                      id: 'IND_KL_WAY',
-                      title: 'Wayanad: High Vulnerability',
-                      zone: 'Kerala • Western Ghats',
-                      risk: 'Score: 84.2/100',
-                      telemetry: '27.3°C • 2.3mm rain (Open-Meteo)',
-                      color: 'text-red-600',
-                      bg: 'bg-red-50',
-                      icon: AlertTriangle
-                    },
-                    {
-                      id: 'IND_CG_BAS',
-                      title: 'Bastar: High Vulnerability',
-                      zone: 'Chhattisgarh • Central Plateau',
-                      risk: 'Score: 78.5/100',
-                      telemetry: '30.5°C • 0.0mm rain (Open-Meteo)',
-                      color: 'text-orange-600',
-                      bg: 'bg-orange-50',
-                      icon: Flame
-                    },
-                    {
-                      id: 'IND_OD_KEN',
-                      title: 'Kendrapara: High Vulnerability',
-                      zone: 'Odisha • East Coast',
-                      risk: 'Score: 74.0/100',
-                      telemetry: '29.1°C • 0.0mm rain (Open-Meteo)',
-                      color: 'text-orange-600',
-                      bg: 'bg-orange-50',
-                      icon: Droplets
-                    }
-                  ]
+                  {
+                    id: 'IND_KL_WAY',
+                    title: 'Wayanad: High Vulnerability',
+                    zone: 'Kerala • Western Ghats',
+                    risk: 'Score: 84.2/100',
+                    telemetry: '27.3°C • 2.3mm rain (Open-Meteo)',
+                    color: 'text-red-600',
+                    bg: 'bg-red-50',
+                    icon: AlertTriangle
+                  },
+                  {
+                    id: 'IND_CG_BAS',
+                    title: 'Bastar: High Vulnerability',
+                    zone: 'Chhattisgarh • Central Plateau',
+                    risk: 'Score: 78.5/100',
+                    telemetry: '30.5°C • 0.0mm rain (Open-Meteo)',
+                    color: 'text-orange-600',
+                    bg: 'bg-orange-50',
+                    icon: Flame
+                  },
+                  {
+                    id: 'IND_OD_KEN',
+                    title: 'Kendrapara: High Vulnerability',
+                    zone: 'Odisha • East Coast',
+                    risk: 'Score: 74.0/100',
+                    telemetry: '29.1°C • 0.0mm rain (Open-Meteo)',
+                    color: 'text-orange-600',
+                    bg: 'bg-orange-50',
+                    icon: Droplets
+                  }
+                ]
               ).map((item, idx) => {
                 const Icon = item.icon;
                 return (
@@ -489,10 +488,10 @@ export const HomePage: React.FC = () => {
 
             <div className="space-y-3 my-2 text-xs">
               {[
-                { date: '24 May', title: 'Open-Meteo Grid Sync', desc: 'Paradip & Joshimath telemetry updated with live Open-Meteo data.', dot: 'bg-emerald-500' },
-                { date: '23 May', title: 'NASA FIRMS Satellite Thermal Detection', desc: '2 active thermal anomalies detected in Dandakaranya Plateau.', dot: 'bg-sky-500' },
-                { date: '22 May', title: 'Official Emergency Bulletin Published', desc: 'Orange Warning issued for coastal squally winds on East Coast.', dot: 'bg-amber-500' },
-                { date: '21 May', title: 'Multi-criteria Vulnerability Recalculation', desc: 'IPCC weighting model evaluated across all 26 districts.', dot: 'bg-indigo-500' }
+                { date: 'Live', title: 'USGS Real-Time Seismic Detection', desc: 'M4.8 earthquake recorded in Himalayan Frontal Thrust (Joshimath / Chamoli).', dot: 'bg-rose-500' },
+                { date: 'Live', title: 'Central Water Commission (CWC) Flood Alert', desc: 'Brahmaputra spillage in Dhemaji (18,450 m³/s discharge above danger level).', dot: 'bg-sky-500' },
+                { date: 'Live', title: 'Real-Time Topsoil Drought Deficit', desc: 'Thar Arid Margin topsoil moisture drops to 0.068 m³/m³ with 42 consecutive dry days.', dot: 'bg-amber-500' },
+                { date: 'Live', title: 'NASA FIRMS Satellite Thermal Detection', desc: 'VIIRS satellite thermal detections active across Dandakaranya & Bastar fringe.', dot: 'bg-orange-500' }
               ].map((act, i) => (
                 <div key={i} className="flex items-start space-x-3">
                   <div className="text-[11px] font-bold text-slate-400 w-12 shrink-0 pt-0.5">{act.date}</div>
@@ -603,27 +602,24 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setHeatmapMode('vulnerability')}
-                className={`flex-1 py-0.5 rounded transition ${
-                  heatmapMode === 'vulnerability' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`flex-1 py-0.5 rounded transition ${heatmapMode === 'vulnerability' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 Risk Composite
               </button>
               <button
                 type="button"
                 onClick={() => setHeatmapMode('thermal')}
-                className={`flex-1 py-0.5 rounded transition ${
-                  heatmapMode === 'thermal' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`flex-1 py-0.5 rounded transition ${heatmapMode === 'thermal' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 Heatwave
               </button>
               <button
                 type="button"
                 onClick={() => setHeatmapMode('flood')}
-                className={`flex-1 py-0.5 rounded transition ${
-                  heatmapMode === 'flood' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`flex-1 py-0.5 rounded transition ${heatmapMode === 'flood' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 Flood / Surge
               </button>

@@ -142,4 +142,25 @@ export const api = {
 
   login: (credentials: { username: string; password: string }) =>
     apiClient.post('/auth/login', credentials).then((r) => r.data),
+
+  register: (userData: { username: string; email: string; password: string; full_name?: string; role?: string }) =>
+    apiClient.post('/auth/register', userData).then((r) => r.data),
+
+  getCurrentUser: () =>
+    apiClient.get('/auth/me').then((r) => r.data),
+
+  getEarthquakes: (params?: { min_magnitude?: number; days?: number }) =>
+    apiClient.get('/alerts/earthquakes', { params }).then((r) => r.data),
+
+  getFloods: () =>
+    apiClient.get('/alerts/floods').then((r) => r.data),
+
+  getDroughts: () =>
+    apiClient.get('/alerts/droughts').then((r) => r.data),
+
+  getLiveHazardsSummary: () =>
+    apiClient.get('/alerts/live-hazards-summary').then((r) => r.data),
+
+  reportHazard: (data: { district_id: string; hazard_type: string; severity: string; location_detail: string; latitude: number; longitude: number; reporter_name?: string; reporter_notes?: string }) =>
+    apiClient.post('/alerts/report-hazard', data).then((r) => r.data),
 };

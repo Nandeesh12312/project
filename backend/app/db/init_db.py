@@ -141,6 +141,38 @@ def ensure_users(db):
         admin.is_active = True
         admin.role = "ADMINISTRATOR"
         
+    # Public Citizen User
+    citizen = db.query(User).filter((User.username == "citizen") | (User.email == "citizen@vita.org")).first()
+    if not citizen:
+        citizen = User(
+            username="citizen",
+            email="citizen@vita.org",
+            hashed_password=hash_password("citizen123"),
+            full_name="Public Community Observer",
+            role="PUBLIC_USER",
+            is_active=True
+        )
+        db.add(citizen)
+    else:
+        citizen.hashed_password = hash_password("citizen123")
+        citizen.role = "PUBLIC_USER"
+
+    # Field Reporter User
+    reporter = db.query(User).filter((User.username == "reporter") | (User.email == "reporter@vita.org")).first()
+    if not reporter:
+        reporter = User(
+            username="reporter",
+            email="reporter@vita.org",
+            hashed_password=hash_password("reporter123"),
+            full_name="Disaster Field Correspondent",
+            role="REPORTER",
+            is_active=True
+        )
+        db.add(reporter)
+    else:
+        reporter.hashed_password = hash_password("reporter123")
+        reporter.role = "REPORTER"
+        
     researcher_pwd = os.getenv("RESEARCHER_PASSWORD", "Res@Climate2026#Safe")
     researcher = db.query(User).filter(User.username == "researcher").first()
     if not researcher:

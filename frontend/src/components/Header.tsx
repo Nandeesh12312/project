@@ -25,9 +25,33 @@ export const Header: React.FC = () => {
   const [selectedRegion, setSelectedRegion] = useState<string>('National Overview');
   const [selectedTimeline, setSelectedTimeline] = useState<string>('Current Observations 2024-2026');
   const [showNotificationMenu, setShowNotificationMenu] = useState<boolean>(false);
+  const [currentUser, setCurrentUser] = useState<string | null>(localStorage.getItem('climate_user'));
+  const [currentRole, setCurrentRole] = useState<string | null>(localStorage.getItem('climate_role'));
+  const [showUserMenu, setShowUserMenu] = useState<boolean>(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync auth state
+  useEffect(() => {
+    const syncAuth = () => {
+      setCurrentUser(localStorage.getItem('climate_user'));
+      setCurrentRole(localStorage.getItem('climate_role'));
+    };
+    window.addEventListener('auth-changed', syncAuth);
+    return () => window.removeEventListener('auth-changed', syncAuth);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('climate_token');
+    localStorage.removeItem('climate_role');
+    localStorage.removeItem('climate_user');
+    setCurrentUser(null);
+    setCurrentRole(null);
+    setShowUserMenu(false);
+    window.dispatchEvent(new Event('auth-changed'));
+    navigate('/login');
+  };
 
   // Load district dataset for autocomplete indexing
   useEffect(() => {
@@ -334,19 +358,94 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* User / Administrator Profile Pill */}
-        <div
-          onClick={() => navigate('/admin')}
-          className="flex items-center space-x-2.5 pl-3 border-l border-[#D8E7DA] cursor-pointer hover:opacity-85 transition"
-        >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#4D6D53] to-[#7DA683] flex items-center justify-center text-white font-bold text-xs shadow-xs">
-            U
+        {/* User / Authentication Profile Pill */}
+        {currentUser ? (
+          <div className="relative">
+            <div
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="flex items-center space-x-2.5 pl-3 border-l border-[#D8E7DA] cursor-pointer hover:opacity-85 transition"
+            >
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#4D6D53] to-[#7DA683] flex items-center justify-center text-white font-bold text-xs shadow-xs uppercase">
+                {currentUser[0]}
+              </div>
+              <div className="hidden md:block text-left">
+                <div className="text-xs font-bold text-[#243326] leading-tight capitalize">{currentUser}</div>
+                <div className="text-[10px] text-[#628B68] font-semibold leading-none flex items-center space-x-1">
+                  <span>{currentRole ? currentRole.replace('_', ' ') : 'Observer'}</span>
+                  <span>∨</span>
+                </div>
+              </div>
+            </div>
+
+            {showUserMenu && (
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-50 text-xs space-y-1">
+                <div className="px-3 py-2 border-b border-slate-100">
+                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Signed in as</div>
+                  <div className="font-bold text-slate-800 text-sm truncate">{currentUser}</div>
+                  <span className="inline-block mt-1 text-[9px] font-bold px-2 py-0.5 rounded bg-[#EBF3EC] text-[#3E5643] border border-[#BCD5BF]">
+                    {currentRole || 'PUBLIC_USER'}
+                  </span>
+                </div>
+
+                {currentRole === 'ADMINISTRATOR' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      navigate('/admin');
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition"
+                  >
+                    Governance Admin Panel
+                  </button>
+                )}
+
+                {currentRole === 'REPORTER' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      navigate('/alerts');
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition"
+                  >
+                    Report Disaster Incident
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    navigate('/login');
+                  }}
+                  className="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition"
+                >
+                  Switch Role / Account
+                </button>
+
+                <div className="pt-1 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full text-left px-3 py-2 hover:bg-rose-50 text-rose-600 rounded-lg font-bold transition"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-          <div className="hidden md:block text-left">
-            <div className="text-xs font-bold text-[#243326] leading-tight">Administrator</div>
-            <div className="text-[10px] text-[#628B68] font-medium leading-none">Lead Officer ∨</div>
-          </div>
-        </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#4D6D53] to-[#7DA683] hover:from-[#3E5643] hover:to-[#628B68] text-white text-xs font-bold shadow-xs transition ml-2"
+          >
+            <User className="w-3.5 h-3.5" />
+            <span>Sign In</span>
+          </button>
+        )}
       </div>
     </header>
   );

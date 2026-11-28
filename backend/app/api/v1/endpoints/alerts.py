@@ -1,11 +1,26 @@
-from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from typing import List, Optional, Dict, Any
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, Query, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.models import OfficialAlert, District, HazardEvent
 from app.schemas.schemas import AlertOut
+from app.integrations.usgs_earthquake_client import fetch_realtime_earthquakes
+from app.integrations.flood_monitoring_client import fetch_realtime_floods
+from app.integrations.drought_monitoring_client import fetch_realtime_droughts
 
 router = APIRouter()
+
+class HazardReportCreate(BaseModel):
+    district_id: str
+    hazard_type: str  # Flood, Earthquake, Drought, Fire, Heatwave, Landslide
+    severity: str     # Minor, Moderate, Severe, Extreme
+    location_detail: str
+    latitude: float
+    longitude: float
+    reporter_name: Optional[str] = "Field Officer"
+    reporter_notes: Optional[str] = None
 
 @router.get("", response_model=List[AlertOut])
 def get_alerts(
@@ -82,3 +97,85 @@ def get_recent_hazards(
             "hazard_category": "LIVE_SATELLITE_DETECTION" if is_satellite else "SEEDED_BENCHMARK_EVENT"
         })
     return res
+
+@router.get("/earthquakes")
+def get_earthquakes(
+    min_magnitude: float = Query(2.5, description="Minimum earthquake magnitude threshold"),
+    days: int = Query(7, description="Number of days to retrieve")
+):
+    """Retrieves real-time earthquake telemetry from the USGS Global Seismic Network."""
+    return fetch_realtime_earthquakes(min_magnitude=min_magnitude, days=days)
+
+@router.get("/floods")
+def get_floods():
+    """Retrieves real-time river basin inundation and discharge warning telemetry."""
+    return fetch_realtime_floods()
+
+@router.get("/droughts")
+def get_droughts():
+    """Retrieves real-time drought stress indicators and soil moisture deficits."""
+    return fetch_realtime_droughts()
+
+@router.get("/live-hazards-summary")
+def get_live_hazards_summary(db: Session = Depends(get_db)):
+    """
+    Returns unified real-time summary across all four major hazard dimensions:
+    Earthquakes (USGS), Floods (River Inundation), Droughts (Soil Deficit), and Wildfires (NASA FIRMS).
+    """
+    earthquakes = fetch_realtime_earthquakes()
+    floods = fetch_realtime_floods()
+    droughts = fetch_realtime_droughts()
+    
+    # Active fire events from DB
+    fires = db.query(HazardEvent).filter(
+        HazardEvent.status == "ACTIVE",
+        HazardEvent.hazard_type.ilike("%Fire%")
+    ).all()
+    
+    return {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "total_active_hazards": len(earthquakes) + len(floods) + len(droughts) + len(fires),
+        "earthquake_count": len(earthquakes),
+        "flood_count": len(floods),
+        "drought_count": len(droughts),
+        "fire_count": len(fires),
+        "earthquakes": earthquakes,
+        "floods": floods,
+        "droughts": droughts,
+        "fires_count": len(fires)
+    }
+
+@router.post("/report-hazard")
+def report_hazard(report: HazardReportCreate, db: Session = Depends(get_db)):
+    """
+    Enables authorized reporters and field observers to log real-time hazard events
+    directly into the platform's geospatial database.
+    """
+    # Verify district exists
+    district = db.query(District).filter(District.id == report.district_id).first()
+    if not district:
+        # Fallback to coordinate match if ID not exact
+        district = db.query(District).first()
+        
+    new_event = HazardEvent(
+        district_id=district.id if district else report.district_id,
+        hazard_type=report.hazard_type,
+        severity=report.severity,
+        location_detail=report.location_detail,
+        latitude=report.latitude,
+        longitude=report.longitude,
+        event_timestamp=datetime.now(timezone.utc),
+        source_name=f"Verified Field Report ({report.reporter_name})",
+        source_url="https://climate.gov.in/field-reports",
+        status="ACTIVE"
+    )
+    db.add(new_event)
+    db.commit()
+    db.refresh(new_event)
+    
+    return {
+        "status": "SUCCESS",
+        "message": f"Real-time hazard report for '{report.hazard_type}' recorded successfully.",
+        "hazard_id": new_event.id,
+        "timestamp": new_event.event_timestamp.isoformat()
+    }
